@@ -1,0 +1,40 @@
+Browser Java compiler
+
+The following files are unmodified artifacts from the TeaVM playground:
+https://teavm.org/playground/3/compiler.wasm
+https://teavm.org/playground/3/compiler.wasm-runtime.js
+https://teavm.org/playground/3/compile-classlib-teavm.bin
+https://teavm.org/playground/3/runtime-classlib-teavm.bin
+
+TeaVM and TeaVM javac © Alexey Andreev and contributors
+Apache License 2.0, see licenses/APACHE-2.0.txt
+https://github.com/konsoletyper/teavm
+https://github.com/konsoletyper/teavm-javac
+
+The compiler contains OpenJDK javac © Oracle and/or its affiliates and
+contributors under GPL version 2 with the Classpath Exception.
+See licenses/OPENJDK.txt. Source is available here at no charge:
+./licenses/compiler-sources.zip
+
+The source archive contains the unmodified Java compiler sources, license
+notices, build tools and TeaVM javac build scripts for this OpenJDK revision:
+https://github.com/openjdk/jdk25u/tree/6c48f4ed707bf0b15f9b6098de30db8aae6fa40f
+https://github.com/konsoletyper/teavm-javac/tree/7e4a44cf5
+See javac/build.gradle and gradle.properties in the TeaVM javac directory.
+The Gradle task ./gradlew :compiler:build fetches the full JDK tree.
+
+Additional notices
+ASM © INRIA, France Telecom, see licenses/ASM.txt.
+JZlib © ymnk, JCraft, Inc., see licenses/JZLIB.txt.
+
+The course loads the TeaVM runtime into an isolated classic worker by
+adapting the ES module export in memory. The Java course supplies its own
+limited Scanner and seeded Random compatibility classes in worker.js.
+The compiler uses the TeaVM class library, which supports a subset of
+the desktop JDK. No third-party hosting is required to compile submissions.
+
+SHA-256 of the upstream artifacts
+7f3828e4b7bddf5504dadebfc4016e40f4441e15ee0519071781813ba2ed3a4c  compiler.wasm
+9ff6a6771f698be00ab9d5c7b46d904350a8d4115dc0b409553f31ed66688a55  compiler.wasm-runtime.js
+e80ae10423a39290c5f20b6bb6da34d21c3ad0a75cd8dbdda4998d2813045e15  compile-classlib-teavm.bin
+ea670e71967eda93828cb894c1741a8ed2e94b3422eb99cb9eccec0de67daaa8  runtime-classlib-teavm.bin

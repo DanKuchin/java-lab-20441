@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="he">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>הרצת Java</title>
+<script>
+// TeaVM's runtime creates JS glue functions dynamically. Only this isolated
+// document allows eval. The blob worker inherits the network restriction.
+addEventListener('message', function bootstrap(event) {
+  // Require both an opaque sandbox and the original host as parent.
+  if (self.origin !== 'null' || event.origin !== location.origin) return;
+  if (self === parent || event.source !== parent || event.data !== 'start' || !event.ports[0]) return;
+  removeEventListener('message', bootstrap);
+  const port = event.ports[0];
+  const makeModule = (text) => URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+  port.onmessage = ({ data }) => {
+    const fail = () => port.postMessage({
+      status: 'runtime',
+      output: 'לא ניתן להפעיל את מהדר Java. נסו דפדפן עדכני שתומך ב־WebAssembly GC.'
+    });
+    try {
+      const [runtime, worker, compiler, sdk, classlib] = data.files;
+      // One blob keeps all imports local even with an opaque frame origin.
+      const loader = runtime.replace(/export\{(\w+) as load,[^}]+};\s*$/, 'const load = $1;');
+      const url = makeModule(loader + '\n' + worker);
+      const job = new Worker(url);
+      job.onerror = fail;
+      job.onmessage = (response) => port.postMessage(response.data);
+      job.postMessage({ compiler, sdk, classlib, source: data.source, input: data.input },
+        [compiler.buffer, sdk.buffer, classlib.buffer]);
+    } catch {
+      fail();
+    }
+  };
+});
+</script>
+</html>

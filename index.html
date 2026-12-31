@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; script-src 'self' https://js.puter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.puter.com; frame-src 'self' https://puter.com https://*.puter.com; connect-src 'self' https://puter.com https://*.puter.com wss://*.puter.com"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#3859e8" />
+    <meta
+      name="description"
+      content="לימוד Java בעברית עם 54 שיעורים, עורך קוד, מעקב אחר ערכים ומבחני תרגול ל־12 יחידות הקורס."
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>מחברת Java</title>
+    <link rel="icon" href="./icon.svg" />
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="preload" href="./rubik-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <a href="#main" class="skip" id="skip">דילוג לתוכן</a>
+    <header class="top">
+      <div class="brandArea">
+        <button
+          id="openMenu"
+          class="iconButton mobile"
+          aria-label="פתיחת תוכן הקורס"
+          aria-expanded="false"
+          aria-controls="sidebar"
+        ></button>
+        <a href="#learn" class="brand"
+          ><img src="./icon.svg" width="37" height="37" alt="" /><span>מחברת <bdi>Java</bdi></span></a
+        >
+      </div>
+      <nav id="tabs" aria-label="מסלולי תרגול"></nav>
+      <div class="tools">
+        <a href="#review" id="overall"></a>
+        <button id="account" aria-label="חשבון וגיבוי" aria-haspopup="dialog"></button>
+        <button id="help" class="iconButton" aria-label="איך לומדים כאן?" title="איך לומדים כאן?"></button>
+      </div>
+    </header>
+    <div id="syncNotice" hidden role="status"></div>
+    <div id="storageWarning" hidden role="status">
+      השמירה בדפדפן אינה זמינה. השינויים האחרונים יישמרו רק כל עוד הדף פתוח.
+    </div>
+    <div id="shell">
+      <aside id="sidebar"></aside>
+      <button id="shade" hidden aria-label="סגירת התפריט"></button>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
