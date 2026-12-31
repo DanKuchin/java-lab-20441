@@ -1,7 +1,6 @@
 import { lessons } from './lessons.js';
 import { $ } from './ui.js';
-
-import { normalizeProgress, stampProgress } from './progress.js';
+import { normalizeProgress, stampProgress, mergeProgress } from './progress.js';
 
 const key = 'java-notebook-20441-v2';
 const storageKey = (uid) => (uid ? key + ':account:' + uid : key);
@@ -28,7 +27,17 @@ function init() {
 }
 export const state = normalizeProgress(init());
 let previous = normalizeProgress(state);
-export const snapshot = () => previous;
+// Editors keep references to the fields they are currently updating. Merge
+// other tabs' saves into backups without replacing an active text selection.
+export const snapshot = () => {
+  const stored = read(storageKey(profile));
+  return stored ? mergeProgress(previous, stored) : previous;
+};
+export function isNewerTabSave(e) {
+  return (
+    e.key === storageKey(profile) && e.newValue && JSON.stringify(snapshot()) !== JSON.stringify(previous)
+  );
+}
 export const cachedProgress = (uid) => normalizeProgress(uid ? read(storageKey(uid)) : init());
 export function forgetCache(uid) {
   if (!uid) return;
@@ -45,12 +54,14 @@ export function switchProgress(next, uid = profile) {
 }
 function persist() {
   try {
-    localStorage.setItem(storageKey(profile), JSON.stringify(previous));
+    localStorage.setItem(storageKey(profile), JSON.stringify(snapshot()));
     $('storageWarning').hidden = true;
   } catch {
     $('storageWarning').hidden = false;
   }
 }
+
+if (!read(key)?.lessons) persist();
 
 export function save() {
   const next = stampProgress(previous, state);

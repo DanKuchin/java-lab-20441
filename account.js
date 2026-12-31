@@ -1,5 +1,5 @@
 import { $, dialog, esc, icon, localJdk } from './ui.js';
-import { snapshot, switchProgress, cachedProgress, forgetCache } from './state.js';
+import { snapshot, switchProgress, cachedProgress, forgetCache, isNewerTabSave } from './state.js';
 import { normalizeProgress, mergeProgress } from './progress.js';
 
 const namespace = 'java-notebook-20441-v2';
@@ -77,7 +77,7 @@ function showStatus(message = '', isError = false) {
   const label = localJdk ? 'גיבוי' : profile ? 'החשבון שלי' : 'כניסה';
   button.classList.toggle('connected', Boolean(profile));
   button.classList.toggle('syncError', problem);
-  button.title = label + ' וגיבוי' + (message ? ' · ' + message : '');
+  button.title = localJdk ? 'גיבוי והעברה' : label + ' וגיבוי' + (message ? ' · ' + message : '');
   button.setAttribute('aria-label', button.title);
   button.innerHTML =
     icon(localJdk ? 'download' : profile ? 'cloud' : 'person', 18) +
@@ -379,12 +379,15 @@ export async function initAccount(route) {
   render = route;
   $('account').onclick = accountPanel;
   showStatus();
+  window.addEventListener('storage', (e) => {
+    if (e.key === rememberKey && profile && profile.id !== e.newValue) return location.reload();
+    if (isNewerTabSave(e)) {
+      notice('נשמרו שינויים בכרטיסייה אחרת.', 'עדכון המחברת', () => activate(snapshot(), profile?.id || ''));
+    }
+  });
   if (localJdk) return;
   window.addEventListener('notebookchange', scheduleUpload);
   window.addEventListener('online', () => refresh());
-  window.addEventListener('storage', (e) => {
-    if (e.key === rememberKey && profile && profile.id !== e.newValue) location.reload();
-  });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) upload(profile);
     else if (profile) refresh();
@@ -392,11 +395,13 @@ export async function initAccount(route) {
   if (!read(rememberKey)) return;
   waitingForLogin = true;
   showStatus('מתחבר לחשבון…');
+  notice('טוען את החשבון. עד שהחיבור יושלם, השינויים יישמרו במחברת האורח.');
   try {
     const api = await provider();
     if (!api.auth.isSignedIn()) throw Error();
     await connect(api, false, true);
   } catch {
+    notice('מצב אורח · החשבון לא מחובר.', 'כניסה מחדש', accountPanel);
     showStatus('לא ניתן לשחזר את החיבור לחשבון. אפשר להיכנס שוב או להמשיך כאורחים.', true);
   } finally {
     waitingForLogin = false;
